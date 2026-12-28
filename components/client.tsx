@@ -112,3 +112,8 @@ export function Board({ tasks, workers, action }: { tasks: T[]; workers: { id: s
           <div className="pad">{[..."123456789"].map((n) => <button key={n} onClick={() => press(n)}>{n}</button>)}<span /><button onClick={() => press("0")}>0</button><button aria-label="Delete last digit" onClick={() => setPin(pin.slice(0, -1))}>⌫</button></div></>}
       <div role="alert">{res?.error ? <p className="msg error">{res.error}</p> : null}</div><button className="btn quiet" onClick={() => setTask(null)}>Cancel</button></div> : null}</dialog></>;
 }
+
+/** A folding section that starts open or closed and then stays as the person left it. */
+export function Fold({ start, title, children }: { start: boolean; title: string; children: React.ReactNode }) {
+  const [first] = useState(start); return <details open={first}><summary>{title}</summary>{children}</details>;
+}
