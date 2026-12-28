@@ -44,6 +44,12 @@ export async function liteDriver(dir?: string): Promise<Driver> {
 
 /** Applies any migration files that have not run yet. */
 export async function migrate(d: Driver) {
+  // First run only: never set up inside a database that another app already uses.
+  const [known] = await d.tx((q) => q("select to_regclass('public.staysorted_migrations') is not null as yes"));
+  if (!known.yes) {
+    const [other] = await d.tx((q) => q("select (select count(*)::int from pg_tables where schemaname='public') + (select count(*)::int from pg_namespace where nspname='app') as n"));
+    if (other.n) throw new Error("This database already belongs to another app. Connect StaySorted to its own empty database.");
+  }
   await d.exec("create table if not exists public.staysorted_migrations (name text primary key); alter table public.staysorted_migrations enable row level security;");
   const dir = join(process.cwd(), "supabase", "migrations");
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {

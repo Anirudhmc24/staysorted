@@ -10,6 +10,7 @@ beforeAll(async () => {
   [p] = await asSystem((q) => q("select * from app.properties where name like '%Kora%'")); gs = await asSystem((q) => q("select * from app.guests where property_id=$1", [p.id])); [voting] = await asSystem((q) => q("select * from app.menus where status='voting'"));
 });
 afterAll(async () => { vi.unstubAllGlobals(); await d.close(); });
+it("refuses to set up inside another app's database", async () => { const x = await liteDriver(); await x.exec("create table public.weddings (id int)"); await expect(migrate(x)).rejects.toThrow("another app"); await x.close(); });
 describe("working out amounts", () => {
   it("scales with people and shows sensible units", () => { expect(scale(2400, 20, 35)).toBe(4200); expect(amount(4200, "g")).toBe("4.2 kg"); expect(amount(850, "ml")).toBe("850 ml"); expect(amount(12.2, "pcs")).toBe("13 pcs"); expect(inUnit(20, "piece")).toBe("20"); expect(inUnit(2550, "kg")).toBe("2.55"); });
   it("reads menu lines", () => { expect(parseOptions("rice +  dal fry + Rice\n\nPoha")).toEqual([["Rice", "Dal fry"], ["Poha"]]); expect(mondayOf("2026-12-28")).toBe("2026-12-28"); expect(mondayOf("2027-01-03")).toBe("2026-12-28"); });
