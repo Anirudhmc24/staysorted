@@ -1,6 +1,6 @@
 {
   "name": "staysorted",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,8 @@
     "demo": "node scripts/demo.mjs",
     "demo:reset": "node -e \"require('fs').rmSync('.demo-data',{recursive:true,force:true})\"",
     "dev": "next dev",
-    "build": "next build", "vercel-build": "tsx scripts/migrate.ts && next build",
+    "build": "next build",
+    "vercel-build": "tsx scripts/migrate.ts && next build",
     "start": "next start",
     "migrate": "tsx --env-file=.env.local scripts/migrate.ts",
     "create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
