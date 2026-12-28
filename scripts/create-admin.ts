@@ -1,0 +1,10 @@
+import { randomUUID } from "node:crypto";
+import { createInterface } from "node:readline/promises";
+import { asSystem, driverForScripts } from "../lib/db";
+import { createLogin } from "../lib/auth";
+const io = createInterface({ input: process.stdin, output: process.stdout });
+const email = (await io.question("Your email: ")).trim(), name = (await io.question("Your name: ")).trim();
+const password = await io.question("Choose a password (10+ characters, shown as you type): "); io.close();
+const auth = await createLogin(email, password);
+await asSystem((q) => q("insert into app.staff (id,auth_id,email,name,role) values ($1,$2,$3,$4,'admin')", [randomUUID(), auth, email, name]));
+await (await driverForScripts()).close(); console.log("Platform admin created. Sign in at /login.");

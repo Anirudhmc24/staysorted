@@ -1,0 +1,1 @@
+export default function NotFound() { return <main className="single stack" style={{ paddingTop: "12vh" }}><h1>This page is not available</h1><p>The link may be old, switched off or typed wrongly. If you are a guest, ask your manager to send your link again.</p></main>; }

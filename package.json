@@ -1,0 +1,41 @@
+{
+  "name": "staysorted",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "demo:reset": "node -e \"require('fs').rmSync('.demo-data',{recursive:true,force:true})\"",
+    "dev": "next dev",
+    "build": "next build", "vercel-build": "tsx scripts/migrate.ts && next build",
+    "start": "next start",
+    "migrate": "tsx --env-file=.env.local scripts/migrate.ts",
+    "create-admin": "tsx --env-file=.env.local scripts/create-admin.ts",
+    "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/mukta": "^6.0.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

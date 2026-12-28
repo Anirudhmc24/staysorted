@@ -1,0 +1,2 @@
+import { choosePg } from "@/app/actions/staff";
+export function ChoosePg({ props, what }: { props: any[]; what: string }) { return !props.length ? null : <section className="panel stack"><h2>Which PG?</h2><p>Each PG has its own {what}.</p><div className="row">{props.map((p) => <form key={p.id} action={choosePg}><input type="hidden" name="pg" value={p.id} /><button className="btn">{p.name}</button></form>)}</div></section>; }
