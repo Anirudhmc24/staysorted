@@ -14,6 +14,9 @@ No smoking or alcohol inside the building.
 Switch off lights, fans and geysers when you leave the room.
 Keep the kitchen and washrooms clean after use.`;
 
+export const DECLARATION = "I have read and understood this undertaking. I agree to follow it for as long as I stay here, and I sign it of my own free will.";
+const SIGNATURE = "M90 150L120 70L140 150L160 95L185 150L210 110L235 140L260 105L285 140L310 90L330 150L370 100L400 145L440 110L500 130";
+
 /** Made-up people and numbers, for trying the app. */
 export async function seedIfEmpty(q: Q) {
   if ((await q("select 1 from app.staff limit 1")).length) return;
@@ -48,6 +51,12 @@ export async function seed(q: Q, owned?: { business: string; staff: string }) {
         guests.push({ g, room }); n++;
       }
     }
+    // Sample undertaking: most guests have signed, a few still have to.
+    const u = id(); await q("insert into app.undertaking_drafts (property_id,business_id,rules,declaration,notice_days) values ($1,$2,$3,$4,30)", [p, b, RULES, DECLARATION]);
+    await q("insert into app.undertakings (id,business_id,property_id,version,rules,declaration,notice_days,notice_text,for_everyone,published_at,published_by) values ($1,$2,$3,1,$4,$5,30,app.notice_line(30),true,now()-interval '90 days','Sample Owner')", [u, b, p, RULES, DECLARATION]);
+    await q("update app.guests set must_sign=$2 where property_id=$1 and rules_accepted_on is null", [p, u]);
+    await q(`insert into app.undertaking_signatures (business_id,property_id,guest_id,undertaking_id,signature,details,signed_at) select g.business_id,g.property_id,g.id,$2,$3,jsonb_build_object('name',g.name,'room',r.name,'bed',b.label,'pg',$4::text,'business',z.name,'rent',g.rent_paise,'deposit',g.deposit_paise,'joined',g.joined_on),now()-interval '80 days'
+      from app.guests g join app.beds b on b.id=g.bed_id join app.rooms r on r.id=b.room_id join app.businesses z on z.id=g.business_id where g.property_id=$1 and g.must_sign is null`, [p, u, SIGNATURE, name]);
     await syncRent(q, [p]);
     return { p, W, guests };
   };

@@ -52,3 +52,9 @@ export async function attempt(fn: () => Promise<Result | void>): Promise<Result>
     return { error: "That did not work. Check your connection and try again." };
   }
 }
+/** A drawn signature: lines on a 600 by 220 box, as made by the sign pad. */
+export const signature = (f: FormData) => {
+  const v = String(f.get("signature") ?? ""); if (!v) bad("Draw your signature in the box.");
+  if (!/^(M\d{1,3} \d{1,3}(L\d{1,3} \d{1,3})*)+$/.test(v) || v.length > 20000) bad("The signature could not be read. Clear it and sign again.");
+  if (v.length < 60 || (v.match(/L/g) ?? []).length < 6) bad("That signature is too short. Clear it and sign in full."); return v;
+};

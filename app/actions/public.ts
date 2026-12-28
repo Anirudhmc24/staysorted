@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { as, asSystem, isDemo } from "@/lib/db";
 import { cookieOpts, currentTablet, requireGuest } from "@/lib/auth";
-import { attempt, checkJoined, date, guestDetails, int, money, oneOf, str, UserError, uuid } from "@/lib/input";
+import { signature } from "@/lib/input"; import { attempt, checkJoined, date, guestDetails, int, money, oneOf, str, UserError, uuid } from "@/lib/input";
 import { syncRent } from "@/lib/billing";
 import { addDays, lastRentDate, nextRentDate, noticeCheck, today } from "@/lib/calc";
 import { checkSecret, guestToken, hmacHex, inviteIdFrom, same, sha, sign } from "@/lib/crypto";
@@ -41,24 +41,32 @@ export async function giveNotice(f: FormData) {
 export async function withdrawNotice(f: FormData) {
   return attempt(async () => { const g = await requireGuest(token(f)); await as({ guest: g.id }, (q) => q("update app.notices set status='withdrawn' where guest_id=$1 and status='pending'", [g.id])); revalidatePath("/g/[token]", "page"); return { ok: "Notice withdrawn." }; });
 }
-export async function acceptRules(f: FormData) {
-  return attempt(async () => { const g = await requireGuest(token(f)); await as({ guest: g.id }, (q) => q("select app.guest_accept_rules()")); revalidatePath("/g/[token]", "page"); return { ok: "Rules accepted." }; });
+const SIGN: Record<string, string> = { changed: "The undertaking was updated while you were reading. Refresh the page, read it again and sign.", missing: "This link is not active. Ask the manager for help." };
+export async function signUndertaking(f: FormData) {
+  return attempt(async () => {
+    const g = await requireGuest(token(f)); if (f.get("agree") !== "on") throw new UserError("Tick the box to accept the undertaking."); const sig = signature(f);
+    const [r] = await as({ guest: g.id }, (q) => q("select app.guest_sign($1,$2) r", [uuid(f, "undertaking"), sig])); if (SIGN[r.r]) throw new UserError(SIGN[r.r]);
+    revalidatePath("/g/[token]", "page"); return { ok: "Signed. You can read your copy under Rules at any time." };
+  });
 }
 /** A guest fills in their own details. The bed and rent were fixed by the manager when the link was made. */
 export async function joinPg(f: FormData) {
   let to = "";
   const r = await attempt(async () => {
     const iid = inviteIdFrom(token(f)); if (!iid) throw new UserError("This link is not right. Ask the manager for a new one.");
-    if (f.get("agree") !== "on") throw new UserError("Tick the box to accept the rules and continue.");
+    if (f.get("agree") !== "on") throw new UserError("Tick the box to accept and continue.");
     const g = guestDetails(f), gid = id();
     await asSystem(async (q) => {
       const [i] = await q("select i.*, z.suspended from app.invites i join app.businesses z on z.id=i.business_id where i.id=$1 for update of i", [iid]), on = today();
       if (!i || i.cancelled_at || i.suspended || i.expires_on < on) throw new UserError("This link has expired. Ask the manager for a new one.");
       if (i.used_at) throw new UserError("This link has already been used. Ask the manager for your guest link.");
-      const joined = i.joined_on ?? date(f, "joined_on", "your joining date"); checkJoined(joined, i.kind);
+      await q("select 1 from app.properties where id=$1 for share", [i.property_id]); // nothing new can be published while this guest signs
+      const [u] = await q("select id from app.undertakings where property_id=$1 order by version desc limit 1", [i.property_id]); if (u && u.id !== f.get("undertaking")) throw new UserError(SIGN.changed);
+      const sig = u ? signature(f) : "", joined = i.joined_on ?? date(f, "joined_on", "your joining date"); checkJoined(joined, i.kind);
       const from = i.kind === "new" ? joined : i.kind === "staying now" ? (lastRentDate(joined, on) < joined ? joined : lastRentDate(joined, on)) : lastRentDate(joined, on) === on ? on : nextRentDate(joined, on);
-      await q(`insert into app.guests (name,phone,secondary_name,secondary_relation,secondary_phone,home_address,id_type,id_last4,id,business_id,property_id,bed_id,rent_paise,deposit_paise,joined_on,billing_from,rules_accepted_on)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`, [...g, gid, i.business_id, i.property_id, i.bed_id, i.rent_paise, i.deposit_paise, joined, from, on]);
+      await q(`insert into app.guests (name,phone,secondary_name,secondary_relation,secondary_phone,home_address,id_type,id_last4,id,business_id,property_id,bed_id,rent_paise,deposit_paise,joined_on,billing_from,rules_accepted_on,must_sign)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`, [...g, gid, i.business_id, i.property_id, i.bed_id, i.rent_paise, i.deposit_paise, joined, from, on, u?.id ?? null]);
+      if (u) { await q("select set_config('app.guest_id',$1,true)", [gid]); const [r] = await q("select app.guest_sign($1,$2) r", [u.id, sig]); if (r.r !== "ok") throw new UserError(SIGN[r.r] ?? "The undertaking could not be signed. Try again."); }
       if (i.deposit_paise) await q("insert into app.charges (id,business_id,property_id,guest_id,kind,label,amount_paise,due_on) values ($1,$2,$3,$4,'deposit','Security deposit',$5,$6)", [id(), i.business_id, i.property_id, gid, i.deposit_paise, joined > on ? joined : on]);
       await syncRent(q, [i.property_id], { guestId: gid }); await q("update app.invites set used_at=now(), guest_id=$2 where id=$1", [i.id, gid]);
     });

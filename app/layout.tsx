@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/mukta/latin-400.css"; import "@fontsource/mukta/latin-500.css"; import "@fontsource/mukta/latin-600.css";
+import "@fontsource/mukta/latin-400.css"; import "@fontsource/mukta/latin-500.css"; import "@fontsource/mukta/latin-600.css"; import "@fontsource/mukta/latin-800.css";
 import "@fontsource/baloo-2/latin-600.css"; import "@fontsource/baloo-2/latin-700.css";
 import "./globals.css";
 import { Install } from "@/components/client";

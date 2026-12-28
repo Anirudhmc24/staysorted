@@ -53,8 +53,8 @@ export async function admit(f: FormData) {
     if (from < joined) throw new UserError("Rent cannot start before the joining date.");
     if (from < addDays(today(), -370)) throw new UserError("Rent can start up to a year ago. For older stays, choose a later date and add old dues separately.");
     gid = id();
-    await q(`insert into app.guests (name,phone,secondary_name,secondary_relation,secondary_phone,home_address,id_type,id_last4,rent_paise,id,business_id,property_id,bed_id,deposit_paise,joined_on,billing_from)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`, [...guestFields(f), gid, bed.business_id, bed.property_id, bed.id, deposit, joined, from]);
+    await q(`insert into app.guests (name,phone,secondary_name,secondary_relation,secondary_phone,home_address,id_type,id_last4,rent_paise,id,business_id,property_id,bed_id,deposit_paise,joined_on,billing_from,must_sign,sign_first)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,(select id from app.undertakings where property_id=$12 order by version desc limit 1),true)`, [...guestFields(f), gid, bed.business_id, bed.property_id, bed.id, deposit, joined, from]);
     if (deposit) await q("insert into app.charges (id,business_id,property_id,guest_id,kind,label,amount_paise,due_on) values ($1,$2,$3,$4,'deposit','Security deposit',$5,$6)", [id(), bed.business_id, bed.property_id, gid, deposit, joined]);
     await syncRent(q, [bed.property_id], { guestId: gid });
   });
@@ -166,8 +166,21 @@ export async function setLeaving(f: FormData) {
 export async function setFeedback(f: FormData) {
   return run(BOTH, async (q) => { await q("update app.feedback set status=$2 where id=$1", [uuid(f, "feedback_id"), oneOf(f, "status", ["new", "looking into it", "resolved"])]); return { ok: "Status saved." }; });
 }
-export async function saveRules(f: FormData) {
-  return run(BOTH, async (q) => { const p = await prop(q, f); await q("update app.properties set rules=$2, rules_updated_on=$3 where id=$1", [p.id, str(f, "rules", "the rules", 8000), today()]); return { ok: "Rules saved. Guests will be asked to accept them again." }; });
+/* Undertaking: the draft can be edited; the database refuses any change to a published version. */
+export async function saveDraft(f: FormData) {
+  return run(["owner"], async (q) => {
+    const p = await prop(q, f), lines = str(f, "rules", "the rules", 12000).split("\n").map((x) => x.trim()).filter(Boolean).join("\n");
+    await q(`insert into app.undertaking_drafts (property_id,business_id,rules,declaration,notice_days) values ($1,$2,$3,$4,$5)
+      on conflict (property_id) do update set rules=excluded.rules, declaration=excluded.declaration, notice_days=excluded.notice_days, updated_at=clock_timestamp()`, [p.id, p.business_id, lines, str(f, "declaration", "the declaration", 2000), int(f, "notice_days", "notice days", 0, 180)]);
+    return { ok: "Draft saved. Check it, then publish." };
+  });
+}
+export async function publishUndertaking(f: FormData) {
+  return run(["owner"], async (q) => {
+    const all = oneOf(f, "who", ["new", "everyone"] as const, "who it applies to") === "everyone", [r] = await q("select app.publish_undertaking($1,$2,$3) r", [uuid(f, "property_id", "a PG"), all, str(f, "seen", "the draft", 60)]);
+    const why = ({ denied: "Only the owner can publish.", "no draft": "Save the draft first.", stale: "The draft has changed since you opened this page. Refresh, check it again, then publish.", same: "This is the same as the version already in use." } as Record<string, string>)[r.r]; if (why) throw new UserError(why);
+    return { ok: `Version ${r.r} is published. ${all ? "Current guests will be asked to sign it." : "Guests who join from now on will sign it."}` };
+  });
 }
 
 /* Join links */
@@ -209,8 +222,9 @@ export async function changeJoining(f: FormData) {
 /* Setup */
 export async function saveProperty(f: FormData) {
   return run(["owner"], async (q, me) => {
-    const v = [str(f, "name", "the PG name", 80), str(f, "address", "the address", 300, false), int(f, "notice_days", "notice days", 0, 180), int(f, "rent_grace_days", "days to pay", 0, 15), time(f, "breakfast_from"), time(f, "lunch_from"), time(f, "dinner_from")];
-    if (f.get("property_id")) await q("update app.properties set name=$1,address=$2,notice_days=$3,rent_grace_days=$4,breakfast_from=$5,lunch_from=$6,dinner_from=$7 where id=$8", [...v, (await prop(q, f)).id]);
+    const old = f.get("property_id") ? await prop(q, f) : null, fixed = old && (await q("select 1 from app.undertakings where property_id=$1 limit 1", [old.id])).length; // once published, the undertaking sets the notice period
+    const v = [str(f, "name", "the PG name", 80), str(f, "address", "the address", 300, false), fixed ? old.notice_days : int(f, "notice_days", "notice days", 0, 180), int(f, "rent_grace_days", "days to pay", 0, 15), time(f, "breakfast_from"), time(f, "lunch_from"), time(f, "dinner_from")];
+    if (old) await q("update app.properties set name=$1,address=$2,notice_days=$3,rent_grace_days=$4,breakfast_from=$5,lunch_from=$6,dinner_from=$7 where id=$8", [...v, old.id]);
     else await q("insert into app.properties (name,address,notice_days,rent_grace_days,breakfast_from,lunch_from,dinner_from,id,business_id,feedback_code) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [...v, id(), me.business_id, code(10)]);
     return { ok: "PG saved." };
   });

@@ -78,7 +78,7 @@ export const scope = cache(async () => {
 export async function guestFromToken(token: string) {
   const id = guestIdFrom(token);
   if (!id) return null;
-  const [g] = await as({ guest: id }, (q) => q(`select g.*, p.name property, p.notice_days, p.rules, p.rules_updated_on, r.name room, r.id room_id, b.label bed, z.name business, z.logo
+  const [g] = await as({ guest: id }, (q) => q(`select g.*, p.name property, coalesce(g.notice_days, p.notice_days) notice_days, r.name room, r.id room_id, b.label bed, z.name business, z.logo
     from app.guests g join app.properties p on p.id=g.property_id join app.beds b on b.id=g.bed_id join app.rooms r on r.id=b.room_id join app.businesses z on z.id=g.business_id where g.id=$1`, [id]));
   return g && same(token, guestToken(g.id, g.link_version)) ? g : null;
 }

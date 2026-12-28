@@ -2,7 +2,7 @@
 import { randomUUID as id } from "node:crypto";
 import { as, asSystem, type Q } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
-import { attempt, date, int, str, UserError, uuid } from "@/lib/input";
+import { attempt, date, int, phone, str, UserError, uuid } from "@/lib/input";
 import { addDays, niceDate, today } from "@/lib/calc";
 import { cook, dish, ingredient, mondayOf, parseOptions, readRows, saveRecipe as storeRecipe, uncook } from "@/lib/kitchen";
 import { MEALS, scale, UNITS, type Row } from "@/lib/units";
@@ -162,3 +162,12 @@ export async function scanBill(f: FormData) {
     const known = await as({ staff: me.id }, (q) => q("select name from app.ingredients order by name")); return { data: await readBill(Buffer.from(await file.arrayBuffer()), known.map((k) => k.name)) };
   });
 }
+
+/* Vendors */
+export async function addVendor(f: FormData) {
+  return run(BOTH, async (q, me) => {
+    const tel = phone(f, "phone", "the vendor"), [had] = await q("select name from app.vendors where active and phone=$1", [tel]); if (had) throw new UserError(`${had.name} already has this number.`);
+    const name = str(f, "name", "the vendor's name", 80); await q("insert into app.vendors (id,business_id,name,phone,supplies) values ($1,$2,$3,$4,$5)", [id(), me.business_id, name, tel, str(f, "supplies", "what they supply", 80, false)]); return { ok: `${name} is saved.` };
+  });
+}
+export async function removeVendor(f: FormData) { return run(BOTH, async (q) => { one(await q("update app.vendors set active=false where id=$1 returning id", [uuid(f, "vendor_id")]), "vendor"); return { ok: "Vendor removed." }; }); }
