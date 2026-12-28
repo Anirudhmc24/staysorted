@@ -114,6 +114,6 @@ export function Board({ tasks, workers, action }: { tasks: T[]; workers: { id: s
 }
 
 /** A folding section that starts open or closed and then stays as the person left it. */
-export function Fold({ start, title, children }: { start: boolean; title: string; children: React.ReactNode }) {
-  const [first] = useState(start); return <details open={first}><summary>{title}</summary>{children}</details>;
+export function Fold({ start, title, children, button }: { start: boolean; title: string; children: React.ReactNode; button?: boolean }) {
+  const [first] = useState(start); return <details open={first}><summary className={button ? "btn quiet" : undefined}>{title}</summary><div className={button ? "stack open" : undefined}>{children}</div></details>;
 }

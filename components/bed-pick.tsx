@@ -1,0 +1,6 @@
+import { sharingName } from "@/lib/calc";
+type Free = { id: string; label: string; property_id: string; room: string; sharing: number; invited: boolean };
+/** Vacant beds drawn as beds, room by room. */
+export function BedPick({ free, pgs, chosen }: { free: Free[]; pgs: { id: string; name: string }[]; chosen?: string }) {
+  return <fieldset className="bedpick full"><legend>Choose a vacant bed</legend><div className="scrollbox">{pgs.map((p) => { const mine = free.filter((b) => b.property_id === p.id), rooms = [...new Set(mine.map((b) => b.room))]; return !mine.length ? null : <div key={p.id}>{pgs.length > 1 ? <h4>{p.name}</h4> : null}<div className="rooms">{rooms.map((r) => { const l = mine.filter((b) => b.room === r); return <div className="room" key={r}><b>{r}</b><span>{sharingName(l[0].sharing)}</span><div className="beds" style={{ gridTemplateColumns: `repeat(${Math.min(l.length, 5)}, 60px)` }}>{l.map((b) => <label key={b.id} className="bed vacant"><input className="sr" type="radio" name="bed_id" value={b.id} defaultChecked={b.id === chosen} required aria-label={`Room ${b.room}, bed ${b.label}`} />{b.invited ? "Link sent" : `Bed ${b.label}`}</label>)}</div></div>; })}</div></div>; })}</div></fieldset>;
+}

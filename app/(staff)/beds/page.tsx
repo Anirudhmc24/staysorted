@@ -1,4 +1,4 @@
-import Link from "@/components/link";
+import { Head } from "@/components/head"; import Link from "@/components/link";
 import { scope } from "@/lib/auth";
 import { as } from "@/lib/db";
 import { bedState, sharingName, shortDate, niceDate, today } from "@/lib/calc";
@@ -11,9 +11,9 @@ export default async function Beds({ searchParams }: { searchParams: Promise<{ s
   const leaving = beds.filter((b) => bedState(b) === "leaving").sort((a, b) => a.expected_vacate_on.localeCompare(b.expected_vacate_on));
   const soon = (l: any[]) => l.filter((b) => bedState(b) === "leaving").map((b) => b.expected_vacate_on).sort()[0];
   const shown = props.filter((p) => ids.includes(p.id));
-  return <><div className="row spread"><h1>{n(beds, "vacant")} of {beds.length} beds vacant</h1><Link className="btn" href="/admission">Add guests</Link></div>
+  return <><Head n="Beds" title={`${n(beds, "vacant")} of ${beds.length} beds vacant`} sub="Tap a bed to open the guest, or a vacant bed to fill it."><Link className="btn gold" href="/admission">Add guests</Link></Head>
     <div className="cols"><div className="stack wide">
-      <nav className="chips" aria-label="Show beds">{Object.entries(SHOW).map(([k, l]) => <Link key={k} href={k === "all" ? "/beds" : `/beds?show=${k}`} aria-current={(only ?? "all") === k ? "true" : undefined}>{l} {k === "all" ? beds.length : n(beds, k)}</Link>)}</nav><div className="key"><span><i className="vacant" />Vacant, tap to admit</span><span><i className="leaving" />Vacating on the date shown</span><span><i />Occupied</span></div>
+      <nav className="chips" aria-label="Show beds">{Object.entries(SHOW).map(([k, l]) => <Link key={k} href={k === "all" ? "/beds" : `/beds?show=${k}`} aria-current={(only ?? "all") === k ? "true" : undefined}><i className={`sw ${k}`} aria-hidden />{l} {k === "all" ? beds.length : n(beds, k)}</Link>)}</nav>
       {shown.map((p) => { const mine = beds.filter((b) => b.property_id === p.id), big = mine.length > 40, seen = only ? mine.filter((b) => bedState(b) === only) : mine, floors = [...new Set(seen.map((b) => b.floor as number))];
         return <section key={p.id} className="stack tight"><h2>{p.name}</h2>{!mine.length ? <p className="panel">No rooms yet. <Link href="/setup">Add rooms in Setup</Link>.</p> : !seen.length ? <p className="panel">{only === "vacant" ? "Every bed is taken." : "No one is leaving."}</p> : <div className="building">{floors.map((f, fi) => { const on = mine.filter((b) => b.floor === f), free = n(on, "vacant"); return <details className="floor" key={`${f}${want}`} open={!big || !!only || fi === 0}><summary><h3>{f ? `Floor ${f}` : "Ground"}</h3><span className="meter" aria-hidden><i style={{ width: `${((on.length - free) / on.length) * 100}%` }} /></span><span className={free ? "tag due" : "tag paid"}>{free ? `${free} vacant` : "Full"}</span></summary><div className="rooms">
           {[...new Set(seen.filter((b) => b.floor === f).map((b) => b.room_id))].map((r) => { const bs = seen.filter((b) => b.room_id === r); return <div className="room" key={r}><b>{bs[0].room}</b><span>{sharingName(bs[0].sharing)}</span><div className="beds" style={{ gridTemplateColumns: `repeat(${Math.min(bs.length, 5)}, minmax(0, 60px))` }}>
