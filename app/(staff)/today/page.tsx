@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth"; import { as } from "@/lib/db"; import { addDays, rupees, shortDate, today } from "@/lib/calc"; import { dues } from "@/lib/dues"; import { MEALS } from "@/lib/units"; import { InstallCard } from "@/components/client"; import { Icon } from "@/components/icons"; import { Scene, type Win } from "@/components/scene";
 export default async function Today() {
   const { me, props, ids, current } = await scope(), on = today(); if (!props.length) return null;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth";
 import { as } from "@/lib/db";
 import { niceDate, today } from "@/lib/calc";

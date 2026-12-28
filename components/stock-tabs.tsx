@@ -1,2 +1,2 @@
-"use client"; import Link from "next/link"; import { usePathname } from "next/navigation";
+"use client"; import Link from "@/components/link"; import { usePathname } from "next/navigation";
 export function StockTabs() { const p = usePathname(); return <nav className="chips noprint" aria-label="Stock">{[["/stock", "In stock"], ["/stock/bills", "Add a bill"], ["/stock/buy", "To buy"], ["/stock/costs", "Costs"]].map(([h, l]) => <Link key={h} href={h} aria-current={p === h ? "true" : undefined}>{l}</Link>)}</nav>; }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth"; import { as } from "@/lib/db"; import { addDays, rupees, today } from "@/lib/calc"; import { stockOf } from "@/lib/kitchen"; import { amount, niceUnit, UNITS } from "@/lib/units"; import { setStock } from "@/app/actions/kitchen"; import { Form } from "@/components/client";
 export default async function InStock() {
   const { me, current } = await scope(); if (!current) return null;

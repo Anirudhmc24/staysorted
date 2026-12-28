@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth"; import { as } from "@/lib/db"; import { addDays, niceDate, rupees, shortDate, today, whatsapp } from "@/lib/calc"; import { needs, stockOf, toBuy } from "@/lib/kitchen"; import { amount } from "@/lib/units"; import { Copy, Print } from "@/components/client";
 export default async function Buy({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const { me, current } = await scope(); if (!current) return null; const on = today(), pick = (await searchParams).days ?? "all", to = pick === "1" ? addDays(on, 1) : pick === "3" ? addDays(on, 3) : undefined;

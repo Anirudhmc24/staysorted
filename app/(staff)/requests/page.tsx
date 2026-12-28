@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth";
 import { as, DEPARTMENTS } from "@/lib/db";
 import { addRequest, updateRequest } from "@/app/actions/staff";

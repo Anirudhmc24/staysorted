@@ -14,7 +14,9 @@ export async function pgDriver(url: string): Promise<Driver> {
   const pg = (await import("pg")).default;
   const types = { getTypeParser: (oid: number, f?: any) => (oid === 1082 ? (v: string) => v : pg.types.getTypeParser(oid, f)) };
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-  const pool = new pg.Pool({ connectionString: url, max: 5, types: types as any, ssl: local ? undefined : { rejectUnauthorized: process.env.DATABASE_CA ? true : false, ca: process.env.DATABASE_CA } });
+  const pool = new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000, keepAlive: true, types: types as any, ssl: local ? undefined : { rejectUnauthorized: process.env.DATABASE_CA ? true : false, ca: process.env.DATABASE_CA } });
+  pool.on("error", (e) => console.warn("Idle database connection closed:", e.message)); // without this, one dropped connection stops the server
+  if (process.env.VERCEL) (await import("@vercel/functions")).attachDatabasePool(pool); // closes idle connections before Vercel pauses the server
   return {
     async tx(fn) {
       const c = await pool.connect();

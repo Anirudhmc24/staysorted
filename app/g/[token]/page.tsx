@@ -1,4 +1,4 @@
-import Link from "next/link"; import { Scene, SAMPLE } from "@/components/scene";
+import Link from "@/components/link"; import { Scene, SAMPLE } from "@/components/scene";
 import { requireGuest } from "@/lib/auth"; import { as, asSystem } from "@/lib/db"; import { addDays, nextRentDate, niceDate, ordinal, rupees, today } from "@/lib/calc";
 import { syncRent } from "@/lib/billing"; import { guestAccount } from "@/lib/payments"; import { gatewayFor } from "@/lib/gateway";
 import * as A from "@/app/actions/public"; import { Form, InstallCard, Pay } from "@/components/client"; import { Icon } from "@/components/icons"; import { Status } from "@/components/bits"; import { Food } from "@/components/food";

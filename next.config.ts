@@ -3,7 +3,7 @@ const config: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   poweredByHeader: false,
   output: process.env.WIFI_PACK ? "standalone" : undefined, // used by scripts/wifi-pack.mjs
-  experimental: { serverActions: { bodySizeLimit: "4mb" } }, // bill photos and PDFs
+  experimental: { staleTimes: { dynamic: 20 }, /* going back to a tab within 20 seconds is instant; saving anything clears this */ serverActions: { bodySizeLimit: "4mb" } }, // bill photos and PDFs
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [{ source: "/:path*", headers: [

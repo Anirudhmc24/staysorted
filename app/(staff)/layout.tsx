@@ -2,7 +2,7 @@ import { scope } from "@/lib/auth";
 import { as } from "@/lib/db";
 import { choosePg, logout } from "@/app/actions/staff";
 import { Nav, PgPicker } from "@/components/client";
-import Link from "next/link";
+import Link from "@/components/link";
 export default async function Staff({ children }: { children: React.ReactNode }) {
   const { me, props, current, ids } = await scope();
   const [c] = await as({ staff: me.id }, (q) => q(`select (select count(*)::int from app.requests where property_id=any($1::uuid[]) and status='new') r,

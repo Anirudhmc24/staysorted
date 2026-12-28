@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Result } from "@/lib/input";
 import { Icon } from "@/components/icons";
 

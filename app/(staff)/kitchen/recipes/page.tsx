@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth"; import { as } from "@/lib/db"; import { amount } from "@/lib/units"; import { saveRecipe } from "@/app/actions/kitchen"; import { Quantities } from "@/components/kitchen";
 export default async function Recipes({ searchParams }: { searchParams: Promise<{ dish?: string }> }) {
   const { me } = await scope(), open = (await searchParams).dish, owner = me.role === "owner";

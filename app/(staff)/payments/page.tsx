@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth";
 import { as } from "@/lib/db";
 import { monthName, monthOf, niceDate, rupees, today, worst, type PayStatus } from "@/lib/calc";

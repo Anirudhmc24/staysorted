@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { scope } from "@/lib/auth"; import { as } from "@/lib/db"; import { niceDate, phoneLabel, rupees, sharingName, today, whatsapp } from "@/lib/calc"; import { inviteLink } from "@/lib/site";
 import { admit, cancelInvite, inviteAll, sendInvite } from "@/app/actions/staff"; import { Copy, Form } from "@/components/client"; import { GuestFields } from "@/components/guest-fields";
 export default async function AddGuests({ searchParams }: { searchParams: Promise<{ bed?: string; by?: string; ready?: string }> }) {
