@@ -60,16 +60,16 @@ details>summary{cursor:pointer;color:var(--teal);font-weight:600;min-height:44px
 
 /* The building: floors stacked as they stand, one bed shape for each bed */
 .building{background:var(--paper);border-radius:18px;box-shadow:var(--lift);overflow:hidden;border-top:12px solid #f3d3b8}
-.floor{display:grid;grid-template-columns:84px minmax(0,1fr);border-top:1px solid var(--line)}.floor:first-child{border-top:0}
-.floor>h3{padding:20px 8px 0 18px;color:var(--soft);font-weight:600}.rooms{display:flex;flex-wrap:wrap;gap:12px;padding:16px 16px 18px 0}
+.floor{border-top:1px solid var(--line)}.floor>summary{width:auto;display:grid;grid-template-columns:9px auto minmax(30px,140px) auto;justify-content:start;gap:12px;padding:12px 18px;min-height:56px;color:var(--ink)}.meter{height:8px;border-radius:9px;background:#dbe5e8;overflow:hidden}.meter i{display:block;height:100%;background:#f0ae33}.floor:first-child{border-top:0}
+.rooms{display:flex;flex-wrap:wrap;gap:12px;padding:2px 16px 18px}
 .room{background:var(--wall);border-radius:14px;padding:10px 12px 12px}.room>b{font:700 1.15rem/1.2 var(--head)}.room>span{color:var(--soft);font-size:.9rem;margin-left:8px}
-.beds{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.bed{width:60px;min-height:80px;border-radius:12px 12px 8px 8px;padding:26px 3px 6px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;text-decoration:none;font-size:.82rem;line-height:1.15;font-weight:600;overflow-wrap:anywhere;color:#3d2900;background:linear-gradient(#f0ae33 0 24px,#ffcf5c 24px);transition:transform .12s}.bed:active{transform:scale(.95)}
+.beds{display:grid;gap:7px;margin-top:8px}
+.bed{min-width:0;min-height:80px;border-radius:12px 12px 8px 8px;padding:26px 3px 6px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;text-decoration:none;font-size:.82rem;line-height:1.15;font-weight:600;overflow-wrap:anywhere;color:#3d2900;background:linear-gradient(#f0ae33 0 24px,#ffcf5c 24px);transition:transform .12s}.bed:active{transform:scale(.95)}
 .bed::before{content:"";position:absolute;top:6px;left:11px;right:11px;height:14px;border-radius:6px;background:#fff}
 .bed.vacant{background:#fff;color:#075055;box-shadow:inset 0 0 0 1.5px var(--edge)}.bed.vacant::before{background:var(--teal-pale)}
 .bed.leaving{background:linear-gradient(#dc5f82 0 24px,#f6a3b8 24px);color:#4d0c22}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.95rem}.key span{display:flex;gap:8px;align-items:center}.key i{width:15px;height:20px;border-radius:5px;background:#ffc64f}.key i.vacant{background:#fff;box-shadow:inset 0 0 0 1.5px var(--edge)}.key i.leaving{background:#ec7f9b}
-@media(max-width:560px){.floor{grid-template-columns:1fr}.floor>h3{padding:14px 16px 0}.rooms{padding:10px 14px 16px}}
+@media(max-width:560px){.floor>summary{padding:10px 16px;grid-template-columns:9px auto minmax(30px,1fr) auto}.rooms{padding:2px 14px 16px}.room{max-width:100%}}
 
 .cols{display:grid;gap:24px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.half{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}@media(max-width:960px){.cols,.half{grid-template-columns:minmax(0,1fr)}}
 .sums{display:flex;flex-wrap:wrap;gap:12px 40px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{padding:9px 17px;min-height:44px;border-radius:99px;background:#fff;text-decoration:none;color:var(--ink);font-weight:500;box-shadow:var(--lift);white-space:nowrap}.chips a[aria-current]{background:var(--teal-dark);color:#fff}@media(max-width:700px){nav.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-6px -16px;padding:6px 16px 14px}nav.chips::-webkit-scrollbar{display:none}nav.chips a{flex:none}}
@@ -128,3 +128,4 @@ dialog{border:0;border-radius:22px;padding:24px;width:min(480px,calc(100vw - 32p
 [id]{scroll-margin-top:72px}
 .second{flex-wrap:nowrap;background:var(--wall);border-radius:12px;padding:8px 10px 8px 14px}.second .ic{width:44px;height:44px;background:#fff}
 @media(max-width:899px){html{scroll-padding:76px 0 104px}}
+.types th,.types td{padding-inline:6px}.types th:first-child,.types td:first-child{padding-left:0}.types th:last-child,.types td:last-child{padding-right:0}

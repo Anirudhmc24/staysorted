@@ -217,10 +217,17 @@ export async function saveProperty(f: FormData) {
 }
 export async function addRoom(f: FormData) {
   return run(BOTH, async (q) => {
-    const p = await prop(q, f), sharing = int(f, "sharing", "beds", 1, 12), room = id();
-    await q("insert into app.rooms (id,business_id,property_id,name,floor,sharing) values ($1,$2,$3,$4,$5,$6)", [room, p.business_id, p.id, str(f, "name", "the room number", 20), int(f, "floor", "a floor", 0, 60), sharing]);
-    for (let i = 0; i < sharing; i++) await q("insert into app.beds (id,business_id,property_id,room_id,label) values ($1,$2,$3,$4,$5)", [id(), p.business_id, p.id, room, "ABCDEFGHIJKL"[i]]);
-    return { ok: "Room added." };
+    const p = await prop(q, f), sharing = int(f, "sharing", "beds", 1, 12), floor = int(f, "floor", "a floor", 0, 60), first = str(f, "name", "the room number", 20), count = int(f, "count", "how many rooms", 1, 30), num = /^(.*?)(\d+)$/.exec(first);
+    if (count > 1 && !num) throw new UserError("To add several rooms, the first room needs a number, like 101 or A1.");
+    // 101 is followed by 102; A01 by A02.
+    const names = [...Array(count)].map((_, i) => (count > 1 && num ? num[1] + String(Number(num[2]) + i).padStart(num[2].length, "0") : first));
+    const taken = await q("select name from app.rooms where property_id=$1 and active and lower(name)=any($2::text[]) order by name", [p.id, names.map((n) => n.toLowerCase())]);
+    if (taken.length) throw new UserError(`Room ${taken.map((r) => r.name).join(", ")} already exists. Nothing was added.`);
+    for (const name of names) {
+      const room = id(); await q("insert into app.rooms (id,business_id,property_id,name,floor,sharing) values ($1,$2,$3,$4,$5,$6)", [room, p.business_id, p.id, name, floor, sharing]);
+      await q("insert into app.beds (id,business_id,property_id,room_id,label) select gen_random_uuid(),$1,$2,$3,chr(64+n) from generate_series(1,$4::int) n", [p.business_id, p.id, room, sharing]);
+    }
+    return { ok: count > 1 ? `Rooms ${names[0]} to ${names[count - 1]} added, ${count * sharing} beds in all.` : "Room added." };
   });
 }
 export async function removeRoom(f: FormData) {
